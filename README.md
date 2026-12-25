@@ -1,75 +1,87 @@
-# React + TypeScript + Vite
+# My Doist
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A Kanban-style task management app built with React and TypeScript. Organize work into Draft, Active, and Completed columns, manage task details, and move tasks between stages with drag and drop.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Create tasks with a title, description, priority, start date, and due date.
+- Edit and delete tasks.
+- Organize tasks across Draft, Active, and Completed columns.
+- Move tasks with drag and drop.
+- Persist task data in the browser using Zustand and local storage.
+- Restore task dates after refreshing the page.
+- Validate required fields and date ranges.
 
-## React Compiler
+## Tech stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS v4
+- Zustand with persist middleware
+- Atlaskit Pragmatic Drag and Drop
 
-## Expanding the ESLint configuration
+## Getting started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Requirements
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Node.js (LTS recommended)
+- npm
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Installation
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/hsnaregia/my-app.git
+cd my-app
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Run locally
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run dev
 ```
+
+Vite will print the local development URL in the terminal.
+
+### Production build
+
+```bash
+npm run build
+npm run preview
+```
+
+### Lint
+
+```bash
+npm run lint
+```
+
+## Project structure
+
+```text
+src/
+  assets/          # Icons, images, and fonts
+  components/
+    layout/        # Sidebar, workspace, and task columns
+    ui/            # Task cards, forms, columns, and modals
+  hooks/           # Drag-and-drop behavior
+  store/           # Zustand task store
+  App.tsx
+  main.tsx
+types/             # Shared TypeScript types
+```
+
+## Data storage
+
+Tasks are stored locally in the browser under the `task-storage` key. No backend or account synchronization is currently configured. Clearing browser storage will remove locally saved tasks.
+
+## Current limitations
+
+- Data is local to the current browser and is not synchronized across devices.
+- Authentication, collaboration, and remote backups are not implemented.
+- The theme and navigation controls are currently presentation-level UI and do not provide full theme switching or routing.
+
+## License
+
+No explicit open-source license has been added to this repository yet.

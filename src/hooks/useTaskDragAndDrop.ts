@@ -3,40 +3,41 @@ import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/ad
 import { useTaskStore } from '../store/taskStore';
 import type { Task } from '../../types/task';
 
-export const useTaskDragAndDrop = () => {
-  const tasks = useTaskStore((state) => state.tasks);
+const taskStatuses: Task['status'][] = ['draft', 'active', 'completed'];
 
+export const useTaskDragAndDrop = () => {
   const moveTask = useTaskStore((state) => state.moveTask);
 
   useEffect(() => {
     return monitorForElements({
-      onDrop(args) {
-        const sourceData = args.source.data;
+      onDrop({ source, location }) {
+        const sourceData = source.data;
+        const destination = location.current.dropTargets[0];
 
-        const destination = args.location.current.dropTargets[0];
-
-        if (!destination) return;
-
-        if (sourceData.type !== 'task') return;
-
-        const taskId = sourceData.taskId as string;
-
-        const newStatus = destination.data.columnId as Task['status'];
-
-        const currentTask = tasks.find((task) => task.id === taskId);
-
-        if (!currentTask) return;
-
-        if (currentTask.status === 'active' && newStatus === 'draft') {
+        if (sourceData.type !== 'task' || typeof sourceData.taskId !== 'string') {
           return;
         }
 
-        if (currentTask.status === 'completed') {
+        const nextStatus = destination?.data.columnId;
+
+        if (
+          typeof nextStatus !== 'string' ||
+          !taskStatuses.includes(nextStatus as Task['status'])
+        ) {
           return;
         }
 
-        moveTask(taskId, newStatus);
+        const taskId = sourceData.taskId;
+        const currentTask = useTaskStore
+          .getState()
+          .tasks.find((task) => task.id === taskId);
+
+        if (!currentTask || currentTask.status === 'completed') return;
+
+        if (currentTask.status === 'active' && nextStatus === 'draft') return;
+
+        moveTask(taskId, nextStatus as Task['status']);
       },
     });
-  }, [tasks, moveTask]);
+  }, [moveTask]);
 };

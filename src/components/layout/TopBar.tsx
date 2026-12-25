@@ -1,22 +1,8 @@
-import { useState } from 'react';
-import { Button } from '../ui/Button';
-import { ThemeModal } from '../ui/ThemeModal';
-
 export const TopBar = () => {
-  const [showThemeModal, setShowThemeModal] = useState(false);
   return (
-    <>
-      <div className="flex justify-between items-center w-[70vw] h-[3vw]">
-        <h1>search bar comes here</h1>
-        <Button
-          name="Themese"
-          img="icons8-done-64.png"
-          onClick={() => setShowThemeModal(true)}
-        />
-      </div>
-      {showThemeModal && (
-        <ThemeModal onClose={() => setShowThemeModal(false)} />
-      )}
-    </>
+    <header className="flex h-[3vw] w-[70vw] items-center justify-between">
+      <h1 className="text-xl font-semibold">My Tasks</h1>
+      <p className="text-sm text-gray-500">Organize your work, one task at a time.</p>
+    </header>
   );
 };

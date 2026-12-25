@@ -1,24 +1,22 @@
 import type { Task } from '../../../types/task';
 import { useEffect, useRef } from 'react';
 import { draggable } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
+
 interface TaskCardProps {
   task: Task;
-  onEdit?: (task: Task) => undefined | void | string;
-  onDelete: (id:string) =>void;
+  onEdit?: (task: Task) => void;
+  onDelete?: (id: string) => void;
 }
 
-
-export const TaskCard = ({ task, onEdit,onDelete }: TaskCardProps) => {
+export const TaskCard = ({ task, onEdit, onDelete }: TaskCardProps) => {
   const isCompleted = task.status === 'completed';
   const isActive = task.status === 'active';
-
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const element = ref.current;
 
-    if (!element) return;
-    if (task.status === 'completed') return;
+    if (!element || isCompleted) return;
 
     return draggable({
       element,
@@ -27,38 +25,59 @@ export const TaskCard = ({ task, onEdit,onDelete }: TaskCardProps) => {
         taskId: task.id,
       }),
     });
-  });
+  }, [task.id, isCompleted]);
 
   return (
     <div
-      className={`bg-[#e6e6e6]  border rounded-lg p-3 flex flex-col justify-between gap-2 h-[20vh]   ${
-        isCompleted ? 'border-amber-300 opacity-30 cursor-not-allowed' : ''
-      } ${isActive ? 'border-blue-700 cursor-pointer ' : ''}`}
+      className={`flex h-[20vh] flex-col justify-between gap-2 rounded-lg border bg-[#e6e6e6] p-3 ${
+        isCompleted ? 'border-amber-300 opacity-60' : ''
+      } ${isActive ? 'border-blue-700' : ''}`}
       ref={ref}
     >
-      <div className="bg-white flex flex-col justify-start gap-2 h-[75%]  border-1 rounded-2xl p-4">
-        <div className="flex justify-between items-center">
-          <div className="flex flex-row gap-3">
-            <span className="border-1 border-gray-400 rounded-4xl w-6 flex justify-center">
+      <div className="flex h-[75%] flex-col justify-start gap-2 rounded-2xl border bg-white p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-row items-center gap-3">
+            <span className="flex w-6 shrink-0 justify-center rounded-full border border-gray-400">
               {task.priority}
             </span>
-            <h3 className="text-sm font-medium">{task.title}</h3>
+            <h3 className="truncate text-sm font-medium">{task.title}</h3>
           </div>
         </div>
-        <p className="text-xs p-2 m-1 line-clamp-3">{task.description}</p>
+        <p className="m-1 line-clamp-3 p-2 text-xs">{task.description}</p>
       </div>
 
-      <div className="flex flex-row justify-between text-xs">
-        <div className="flex flex-row justify-between gap-6">
-          <span className='text-green-600'>{task.startDate?.toLocaleDateString()}</span>
-         <span className='text-red-600'>{task.dueDate.toLocaleDateString()}</span>
-          <div className="flex gap-2"></div>
-        </div>
-        <div className=" flex flex-row justify-between gap-4">
-          <span className="cursor-pointer" onClick={() => onDelete?.(task.id)}>🗑️</span>
-          <span className="cursor-pointer" onClick={() => onEdit?.(task)}>
-            ✏️
+      <div className="flex flex-row justify-between gap-3 text-xs">
+        <div className="flex flex-row flex-wrap justify-between gap-3">
+          {task.startDate && (
+            <span className="text-green-600">
+              {task.startDate.toLocaleDateString()}
+            </span>
+          )}
+          <span className="text-red-600">
+            {task.dueDate.toLocaleDateString()}
           </span>
+        </div>
+        <div className="flex flex-row gap-3">
+          {onDelete && (
+            <button
+              type="button"
+              className="cursor-pointer"
+              onClick={() => onDelete(task.id)}
+              aria-label={`Delete ${task.title}`}
+            >
+              🗑️
+            </button>
+          )}
+          {onEdit && (
+            <button
+              type="button"
+              className="cursor-pointer"
+              onClick={() => onEdit(task)}
+              aria-label={`Edit ${task.title}`}
+            >
+              ✏️
+            </button>
+          )}
         </div>
       </div>
     </div>
