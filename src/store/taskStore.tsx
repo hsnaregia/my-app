@@ -15,6 +15,11 @@ interface Actions {
 
 type TaskStore = States & Actions;
 
+type PersistedTask = Omit<Task, "dueDate" | "startDate"> & {
+  dueDate: string | Date;
+  startDate?: string | Date;
+};
+
 export const useTaskStore = create<TaskStore>()(
   persist(
     (set) => ({
@@ -40,26 +45,32 @@ export const useTaskStore = create<TaskStore>()(
       moveTask: (taskId, status) =>
         set((state) => ({
           tasks: state.tasks.map((task) =>
-            task.id === taskId
-              ? {
-                  ...task,
-                  status,
-                }
-              : task
+            task.id === taskId ? { ...task, status } : task
           ),
         })),
     }),
     {
       name: "task-storage",
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as
+          | { tasks?: PersistedTask[] }
+          | undefined;
 
-      onRehydrateStorage: () => (state) => {
-        if (!state) return;
+        const tasks = Array.isArray(persisted?.tasks)
+          ? persisted.tasks.map((task) => ({
+              ...task,
+              dueDate: new Date(task.dueDate),
+              startDate: task.startDate
+                ? new Date(task.startDate)
+                : undefined,
+            }))
+          : currentState.tasks;
 
-        state.tasks = state.tasks.map((task) => ({
-          ...task,
-          // startDate: new Date(task.startDate),
-          dueDate: new Date(task.dueDate),
-        }));
+        return {
+          ...currentState,
+          ...persisted,
+          tasks,
+        };
       },
     }
   )
