@@ -1,13 +1,8 @@
-
-import './app.css'
+import './App.css';
 import AppLayout from './components/layout/AppLayout';
 
-
-
 const App = () => {
- return (
-<AppLayout  />
- )
-}
+  return <AppLayout />;
+};
 
 export default App;
