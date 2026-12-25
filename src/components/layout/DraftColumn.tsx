@@ -5,37 +5,40 @@ import TaskModal from '../ui/TaskModal';
 import TaskForm from '../ui/TaskForm';
 import { TaskCard } from '../ui/TaskCard';
 import type { Task } from '../../../types/task';
+import plusIcon from '../../assets/icons/icons8-plus-30.png';
 
 export const DraftColumn = () => {
-  const { tasks , deleteTask } = useTaskStore();
+  const { tasks, deleteTask } = useTaskStore();
   const [selectedTask, setSelectedTask] = useState<Task | undefined>();
   const [showModal, setShowModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
 
   return (
     <>
-      <div className="flex  items-start overflow-x-hidden overflow-y-auto">
+      <div className="flex items-start overflow-x-hidden overflow-y-auto">
         <Column title="Draft Tasks" columnId="draft">
           {tasks
             .filter((task) => task.status === 'draft')
             .map((task) => (
               <TaskCard
-              onDelete={(id) => {deleteTask(id)}}
-              key={task.id}
-              task={task}
-              onEdit={(task) => {
-                setSelectedTask(task);
-                setShowEditModal(true);
+                onDelete={deleteTask}
+                key={task.id}
+                task={task}
+                onEdit={(selected) => {
+                  setSelectedTask(selected);
+                  setShowEditModal(true);
                 }}
               />
             ))}
         </Column>
-            <img
-              src="./src/assets/icons/icons8-plus-30.png"
-              alt="plus sign"
-              className="w-8 h-8 cursor-pointer mt-5"
-              onClick={() => setShowModal(true)}
-            />
+        <button
+          type="button"
+          className="mt-5 cursor-pointer"
+          onClick={() => setShowModal(true)}
+          aria-label="Add a task"
+        >
+          <img src={plusIcon} alt="" className="h-8 w-8" />
+        </button>
       </div>
 
       {showModal && (
