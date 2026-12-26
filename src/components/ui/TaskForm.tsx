@@ -1,25 +1,13 @@
 import { useState } from 'react';
 import { useTaskStore } from '../../store/taskStore';
 import type { Task } from '../../../types/task';
+import { fromDateInputValue, toDateInputValue, validateTaskInput } from '../../store/task-utils.mjs';
 
 interface Props {
   onClose: () => void;
   mode: 'create' | 'edit';
   task?: Task;
 }
-
-const toDateInputValue = (date?: Date | null) => {
-  if (!date || Number.isNaN(date.getTime())) return '';
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
-};
-
-const fromDateInputValue = (value: string) =>
-  value ? new Date(`${value}T00:00:00`) : undefined;
 
 const TaskForm = ({ mode, onClose, task }: Props) => {
   const [title, setTitle] = useState(task?.title ?? '');
@@ -35,18 +23,14 @@ const TaskForm = ({ mode, onClose, task }: Props) => {
   const { addTask, updateTask } = useTaskStore();
 
   const handleSubmit = () => {
-    if (!title.trim() || !description.trim()) {
-      setError('Please enter a title and description.');
-      return;
-    }
-
-    if (!dueDate || Number.isNaN(dueDate.getTime())) {
-      setError('Please choose a valid due date.');
-      return;
-    }
-
-    if (startDate && startDate > dueDate) {
-      setError('The start date cannot be after the due date.');
+    const validationError = validateTaskInput({
+      title,
+      description,
+      startDate,
+      dueDate,
+    });
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
