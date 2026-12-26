@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Task } from "../../types/task";
+import { restorePersistedTasks } from "./task-utils.mjs";
 
 interface States {
   tasks: Task[];
@@ -14,11 +15,6 @@ interface Actions {
 }
 
 type TaskStore = States & Actions;
-
-type PersistedTask = Omit<Task, "dueDate" | "startDate"> & {
-  dueDate: string | Date;
-  startDate?: string | Date;
-};
 
 export const useTaskStore = create<TaskStore>()(
   persist(
@@ -53,17 +49,11 @@ export const useTaskStore = create<TaskStore>()(
       name: "task-storage",
       merge: (persistedState, currentState) => {
         const persisted = persistedState as
-          | { tasks?: PersistedTask[] }
+          | { tasks?: unknown }
           | undefined;
 
         const tasks = Array.isArray(persisted?.tasks)
-          ? persisted.tasks.map((task) => ({
-              ...task,
-              dueDate: new Date(task.dueDate),
-              startDate: task.startDate
-                ? new Date(task.startDate)
-                : undefined,
-            }))
+          ? restorePersistedTasks(persisted.tasks)
           : currentState.tasks;
 
         return {
