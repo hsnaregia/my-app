@@ -9,7 +9,8 @@ A Kanban-style task management app built with React and TypeScript. Organize wor
 - Organize tasks across Draft, Active, and Completed columns.
 - Move tasks with drag and drop.
 - Persist task data in the browser using Zustand and local storage.
-- Restore task dates after refreshing the page.
+- Restore task dates after refreshing the page
+- Validate task form dates and persisted task records
 - Validate required fields and date ranges.
 
 ## Tech stack
@@ -56,6 +57,14 @@ npm run preview
 ```bash
 npm run lint
 ```
+
+### Tests
+
+```bash
+npm test
+```
+
+The unit tests cover date-input parsing, invalid calendar dates, task form validation, and restoration of serialized LocalStorage tasks.
 
 ## Project structure
 
