@@ -18,11 +18,16 @@ test("converts local date input values without UTC day shifts", () => {
 });
 
 test("rejects malformed and impossible calendar dates", () => {
-  for (const value of ["", "2024-2-01", "2023-02-29", "2024-13-01", "0005-01-01", "abc"]) {
+  for (const value of ["", "2024-2-01", "2023-02-29", "2024-13-01", "abc"]) {
     assert.equal(fromDateInputValue(value), undefined);
   }
   assert.equal(toDateInputValue(undefined), "");
   assert.equal(toDateInputValue(new Date("invalid")), "");
+
+  const earlyYear = fromDateInputValue("0005-01-01");
+  assert.ok(earlyYear instanceof Date);
+  assert.equal(earlyYear.getFullYear(), 5);
+  assert.equal(toDateInputValue(earlyYear), "0005-01-01");
 });
 
 test("validates title, description, due date, and date ordering", () => {
