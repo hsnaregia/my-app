@@ -18,7 +18,7 @@ test("converts local date input values without UTC day shifts", () => {
 });
 
 test("rejects malformed and impossible calendar dates", () => {
-  for (const value of ["", "2024-2-01", "2023-02-29", "2024-13-01", "abc"]) {
+  for (const value of ["", "2024-2-01", "2023-02-29", "2024-13-01", "0005-01-01", "abc"]) {
     assert.equal(fromDateInputValue(value), undefined);
   }
   assert.equal(toDateInputValue(undefined), "");
@@ -37,6 +37,7 @@ test("validates title, description, due date, and date ordering", () => {
   assert.match(validateTaskInput({ ...base, title: "   " }), /title and description/);
   assert.match(validateTaskInput({ ...base, description: "" }), /title and description/);
   assert.match(validateTaskInput({ ...base, dueDate: undefined }), /valid due date/);
+  assert.match(validateTaskInput({ ...base, dueDate: null }), /valid due date/);
   assert.match(
     validateTaskInput({ ...base, startDate: new Date(2026, 0, 3) }),
     /start date cannot be after/
@@ -71,6 +72,7 @@ test("drops unusable records and normalizes invalid metadata", () => {
     "not-a-task",
     { id: "", title: "Missing ID", description: "bad", dueDate: "2026-01-01" },
     { id: "missing-due", title: "No due", description: "bad" },
+    { id: "null-due", title: "Null due", description: "bad", dueDate: null },
     {
       id: "task-2",
       title: " Valid task ",
