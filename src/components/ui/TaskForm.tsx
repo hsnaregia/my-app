@@ -34,13 +34,16 @@ const TaskForm = ({ mode, onClose, task }: Props) => {
       return;
     }
 
+    const confirmedDueDate = dueDate;
+    if (!confirmedDueDate) return;
+
     if (mode === 'create') {
       const newTask: Task = {
         id: crypto.randomUUID(),
         title: title.trim(),
         description: description.trim(),
         startDate,
-        dueDate,
+        dueDate: confirmedDueDate,
         priority,
         status: 'draft',
       };
@@ -51,7 +54,7 @@ const TaskForm = ({ mode, onClose, task }: Props) => {
         ...task,
         title: title.trim(),
         description: description.trim(),
-        dueDate,
+        dueDate: confirmedDueDate,
         startDate,
         priority,
       };
